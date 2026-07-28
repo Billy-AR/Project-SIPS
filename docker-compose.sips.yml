@@ -2,7 +2,7 @@
 # Usage:
 #   docker compose -f docker-compose.sips.yml up -d
 #   # import dump (sekali):
-#   docker compose -f docker-compose.sips.yml exec -T mysql-sips mysql -u root -p"$SIPS_MYSQL_ROOT_PASSWORD" sips_db < backups/arsip_surat_to_sips_db.sql
+#   docker compose -f docker-compose.sips.yml exec -T mysql-sips mysql -u root -p"$SIPS_MYSQL_ROOT_PASSWORD" sips_db < backups/sips_db.sql
 #
 # Port host: 3307  |  container: sips-mysql  |  volume: sips_mysql_data
 # arsip-mysql (3306) tidak disentuh.

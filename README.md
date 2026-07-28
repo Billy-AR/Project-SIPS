@@ -30,12 +30,13 @@ Aplikasi arsip digital internal — **Hono + React + Bun + MySQL 8.4 LTS**, mono
 2. [Struktur monorepo](#struktur-monorepo)
 3. [Best practice kode](#best-practice-kode)
 4. [Klasifikasi arsip (hirarki)](#klasifikasi-arsip-hirarki)
-5. [A. Deploy Docker](#a-deploy-docker-recommended)
-6. [B. Dev lokal](#b-dev-lokal-api--web-di-host)
-7. [C. Cara pakai aplikasi](#c-cara-pakai-aplikasi)
-8. [D. Ngrok / Telegram](#d-cara-running-ngrok-telegram-dev-lokal)
-9. [E. Docker best practices](#e-docker-best-practices)
-10. [Arsitektur sistem](docs/ARCHITECTURE.md)
+5. [Backup & restore DB](#backup--restore-db)
+6. [A. Deploy Docker](#a-deploy-docker-recommended)
+7. [B. Dev lokal](#b-dev-lokal-api--web-di-host)
+8. [C. Cara pakai aplikasi](#c-cara-pakai-aplikasi)
+9. [D. Ngrok / Telegram](#d-cara-running-ngrok-telegram-dev-lokal)
+10. [E. Docker best practices](#e-docker-best-practices)
+11. [Arsitektur sistem](docs/ARCHITECTURE.md)
 
 ## Struktur monorepo
 
@@ -146,7 +147,7 @@ pages/
 ### Git / Docker
 
 - Jangan `docker compose down -v` di production (hapus volume = data hilang).
-- Backup: `make backup` atau `mysqldump` ke folder `backups/`.
+- Backup/restore: lihat [Backup & restore DB](#backup--restore-db).
 - Image pinned; secrets hanya di env.
 
 ---
@@ -194,6 +195,79 @@ docker compose -f docker-compose.sips.yml up -d
 ```
 
 `apps/api/.env` contoh ke sips: `DATABASE_URL="mysql://arsip:arsip_secret@127.0.0.1:3307/sips_db"`.
+
+---
+
+## Populate DB dari dump (`backups/`)
+
+Kalau bawa dump SQL dari mesin lain, taruh file-nya di folder `backups/` (contoh: `backups/sips_db.sql`), lalu import ke MySQL.
+
+### 1. Taruh file dump
+
+```text
+backups/
+  └── sips_db.sql   # atau nama file .sql lain yang kamu bawa
+```
+
+### 2. Nyalakan MySQL
+
+```bash
+# DB utama arsip-mysql (:3306) — recommended
+bun run docker:db
+# atau: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mysql
+
+# ATAU DB kedua sips-mysql (:3307) — volume terpisah
+docker compose -f docker-compose.sips.yml up -d
+```
+
+Tunggu status container **healthy**.
+
+### 3. Import (populate)
+
+Ganti nama file jika dump-mu beda.
+
+**PowerShell:**
+
+```powershell
+# → arsip_surat (port 3306)
+Get-Content "backups/sips_db.sql" -Raw | docker compose exec -T mysql mysql -u root -p"$env:MYSQL_ROOT_PASSWORD" arsip_surat
+
+# → sips_db (port 3307)
+Get-Content "backups/sips_db.sql" -Raw | docker compose -f docker-compose.sips.yml exec -T mysql-sips mysql -u root -p"root_dev_only" sips_db
+```
+
+**bash / Git Bash:**
+
+```bash
+docker compose exec -T mysql mysql -u root -p"$MYSQL_ROOT_PASSWORD" arsip_surat < backups/sips_db.sql
+
+# atau sips:
+docker compose -f docker-compose.sips.yml exec -T mysql-sips mysql -u root -p"$SIPS_MYSQL_ROOT_PASSWORD" sips_db < backups/sips_db.sql
+```
+
+### 4. Arahkan API ke DB yang di-import
+
+Di `apps/api/.env`:
+
+```env
+# kalau import ke arsip-mysql
+DATABASE_URL="mysql://arsip:arsip_secret@127.0.0.1:3306/arsip_surat"
+
+# kalau import ke sips-mysql
+# DATABASE_URL="mysql://arsip:arsip_secret@127.0.0.1:3307/sips_db"
+```
+
+Lalu:
+
+```bash
+bun run db:generate
+bun run dev:api
+bun run dev:web
+```
+
+Login pakai user yang ada di dump (bukan seed kosong).
+
+**Catatan:** import menimpa tabel; lampiran di `storage/` tidak ikut dump; jangan `docker compose down -v` setelah import.
 
 ---
 

@@ -1,0 +1,17 @@
+# Dev overlay: expose API + MySQL ke host
+# Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mysql
+#        lalu jalankan api/web di host dengan bun
+
+services:
+  mysql:
+    ports:
+      - "${MYSQL_PORT:-3306}:3306"
+
+  api:
+    ports:
+      - "${API_PORT:-3001}:3001"
+    environment:
+      WEB_URL: http://localhost:5173
+      APP_URL: http://localhost:3001
+      COOKIE_SECURE: "false"
+      NODE_ENV: development

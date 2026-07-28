@@ -1,0 +1,48 @@
+# MySQL kedua (sips_db) — container + volume terpisah dari arsip-mysql
+# Usage:
+#   docker compose -f docker-compose.sips.yml up -d
+#   # import dump (sekali):
+#   docker compose -f docker-compose.sips.yml exec -T mysql-sips mysql -u root -p"$SIPS_MYSQL_ROOT_PASSWORD" sips_db < backups/arsip_surat_to_sips_db.sql
+#
+# Port host: 3307  |  container: sips-mysql  |  volume: sips_mysql_data
+# arsip-mysql (3306) tidak disentuh.
+
+name: arsip-sips
+
+services:
+  mysql-sips:
+    image: mysql:8.4
+    container_name: sips-mysql
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --innodb-buffer-pool-size=128M
+      - --max-connections=50
+      - --performance-schema=OFF
+      - --skip-name-resolve
+    environment:
+      MYSQL_ROOT_PASSWORD: ${SIPS_MYSQL_ROOT_PASSWORD:-root_dev_only}
+      MYSQL_DATABASE: ${SIPS_MYSQL_DATABASE:-sips_db}
+      MYSQL_USER: ${SIPS_MYSQL_USER:-arsip}
+      MYSQL_PASSWORD: ${SIPS_MYSQL_PASSWORD:-arsip_secret}
+    volumes:
+      - sips_mysql_data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/arsip.cnf:ro
+    ports:
+      - "${SIPS_MYSQL_PORT:-3307}:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    mem_limit: 512m
+    mem_reservation: 256m
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  sips_mysql_data:
+    name: sips_mysql_data

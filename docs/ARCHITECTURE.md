@@ -562,21 +562,24 @@ Overlay dev: `docker-compose.dev.yml` (expose API/MySQL).
 
 ## 16. Environment variables
 
-### 16.1 Root / Compose (`.env.example`)
+### 16.1 Satu file: root `.env` (dari `.env.example`)
+
+Dipakai **Docker Compose** dan **API/Prisma lokal** (`bun --env-file=../../.env`). Tidak ada `apps/api/.env`.
 
 | Variabel | Peran |
 |----------|--------|
-| `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `MYSQL_USER`, `MYSQL_DATABASE` | Bootstrap MySQL |
+| `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `MYSQL_USER`, `MYSQL_DATABASE` | Bootstrap MySQL (Compose) |
+| `DATABASE_URL` | Prisma + API dev (host). Docker: override di compose |
 | `SESSION_SECRET` | Wajib ≥ 32 karakter |
 | `SESSION_TTL_HOURS`, `COOKIE_NAME`, `COOKIE_SECURE` | Session/cookie |
-| `WEB_URL`, `APP_URL` | CORS, origin, link notifikasi |
+| `WEB_URL`, `APP_URL`, `PORT` | CORS, origin, port API |
 | `NODE_ENV` | `production` / `development` |
-| `MAX_FILE_SIZE_MB` | Batas upload |
+| `MAX_FILE_SIZE_MB`, `UPLOAD_DIR`, `TEMP_DIR` | Upload (dev path relatif `apps/api`) |
 | `RATE_LIMIT_*` | Rate limiting |
 | `TELEGRAM_*` | Bot opsional |
-| `WEB_PORT` | Port host Nginx |
+| `WEB_PORT`, `API_PORT`, `MYSQL_PORT` | Port host (Compose/dev overlay) |
 
-### 16.2 API (`apps/api/src/lib/env.ts`)
+### 16.2 Validasi API (`apps/api/src/lib/env.ts`)
 
 Divalidasi Zod saat start. Compose mengisi `DATABASE_URL` dari kredensial MySQL internal:
 
@@ -584,7 +587,7 @@ Divalidasi Zod saat start. Compose mengisi `DATABASE_URL` dari kredensial MySQL 
 mysql://USER:PASSWORD@mysql:3306/DATABASE
 ```
 
-Docker: `UPLOAD_DIR=/app/storage/uploads`, `TEMP_DIR=/app/storage/temp`.
+Docker: `UPLOAD_DIR=/app/storage/uploads`, `TEMP_DIR=/app/storage/temp` (hardcode di compose, bukan dari root path dev).
 
 ---
 

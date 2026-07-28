@@ -4,14 +4,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun run --hot src/index.ts",
+    "dev": "bun run --env-file=../../.env --hot src/index.ts",
     "build": "bun build src/index.ts --outdir dist --target bun",
-    "start": "bun run dist/index.js",
-    "db:generate": "bunx prisma generate",
-    "db:migrate": "bunx prisma migrate dev",
-    "db:push": "bunx prisma db push",
-    "db:seed": "bun run prisma/seed.ts",
-    "db:studio": "bunx prisma studio"
+    "start": "bun run --env-file=../../.env dist/index.js",
+    "db:generate": "bun --env-file=../../.env x prisma generate",
+    "db:migrate": "bun --env-file=../../.env x prisma migrate dev",
+    "db:push": "bun --env-file=../../.env x prisma db push",
+    "db:seed": "bun run --env-file=../../.env prisma/seed.ts",
+    "db:studio": "bun --env-file=../../.env x prisma studio"
   },
   "dependencies": {
     "@arsip/shared": "workspace:*",

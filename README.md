@@ -115,7 +115,7 @@ pages/
 |---------|---------------------|
 | Package manager | **Bun only** (`workspace:*`). Jangan `npm install` di sub-app |
 | Shared constants | `@arsip/shared` — labels/permissions/roles FE=BE |
-| Env | Secrets di `.env` (root + `apps/api/.env`). Jangan commit |
+| Env | Secrets di **root** `.env` saja (Docker + API lokal). Jangan commit |
 | DB schema | Prisma migrate; seed terpisah (`db:seed`) |
 | Validasi | Zod di API; FE boleh pre-check UX, API tetap source of truth |
 | Permission | Middleware `requirePermission` / Super Admin untuk write master |
@@ -194,7 +194,7 @@ bun run docker:db
 docker compose -f docker-compose.sips.yml up -d
 ```
 
-`apps/api/.env` contoh ke sips: `DATABASE_URL="mysql://arsip:arsip_secret@127.0.0.1:3307/sips_db"`.
+Root `.env` contoh ke sips: `DATABASE_URL="mysql://arsip:arsip_secret@127.0.0.1:3307/sips_db"`.
 
 ---
 
@@ -247,7 +247,7 @@ docker compose -f docker-compose.sips.yml exec -T mysql-sips mysql -u root -p"$S
 
 ### 4. Arahkan API ke DB yang di-import
 
-Di `apps/api/.env`:
+Di root `.env`:
 
 ```env
 # kalau import ke arsip-mysql
@@ -321,12 +321,11 @@ docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mysql
 ```bash
 bun install
 
-cd apps/api
 cp .env.example .env
 # sesuaikan DATABASE_URL, SESSION_SECRET, WEB_URL, dll.
 ```
 
-Contoh `apps/api/.env` dev:
+Contoh root `.env` (cuplikan API lokal):
 
 ```env
 NODE_ENV=development
@@ -335,6 +334,8 @@ APP_URL=http://localhost:3001
 WEB_URL=http://localhost:5173
 DATABASE_URL="mysql://arsip:arsip_secret@127.0.0.1:3306/arsip_surat"
 COOKIE_SECURE=false
+UPLOAD_DIR=../../storage/uploads
+TEMP_DIR=../../storage/temp
 ```
 
 ### 3. Database
@@ -413,7 +414,7 @@ ngrok http 3001
 ### 1. Siapkan bot + env
 
 1. Chat [@BotFather](https://t.me/BotFather) → `/newbot` → simpan **token**.
-2. Isi di **`apps/api/.env`** (bukan hanya root `.env`):
+2. Isi di **root `.env`**:
 
 ```env
 TELEGRAM_BOT_TOKEN=123456:ABC-token-dari-BotFather

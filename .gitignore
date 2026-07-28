@@ -4,10 +4,8 @@ build/
 .env
 .env.local
 .env.*.local
-api/.env
-!api/.env.example
-.env
 !.env.example
+apps/api/.env
 backups/
 docker-data/
 *.log
